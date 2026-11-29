@@ -94,7 +94,7 @@ if [ "$color_prompt" = yes ]; then
 
   unset COLOR_RESET COLOR_RED COLOR_GREEN COLOR_YELLOW COLOR_CYAN
 else
-    PS1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
+  PS1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
 fi
 unset color_prompt force_color_prompt
 
