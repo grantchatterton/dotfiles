@@ -1,15 +1,57 @@
 #!/usr/bin/env bash
+# Symlink dotfiles into $HOME with GNU Stow.
+# Uses native stow if installed, else runs stow inside a Podman container.
+# Existing files that would conflict are moved to a timestamped backup dir.
 set -euo pipefail
 
-for cmd in git stow; do
-  if ! command -v "$cmd" >/dev/null; then
-    printf '===> ERROR: %s\n' "Command '$cmd' is missing!" >&2
-    exit 1
-  fi
-done
+DOTFILES_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+TARGET_DIR="$(cd -- "$HOME" && pwd -P)"
+BACKUP_DIR="$TARGET_DIR/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+STOW_IMAGE="${STOW_IMAGE:-docker.io/library/alpine:latest}"
 
 packages=(bash bun git)
 
-cd -- "$HOME/dotfiles"
-stow -v --no-folding -t "$HOME" --adopt "${packages[@]}"
-git restore .
+info() { printf '===> %s\n' "$*"; }
+die() { printf '===> ERROR: %s\n' "$*" >&2; exit 1; }
+
+# Pick stow runner: native first, Podman fallback.
+if command -v stow >/dev/null; then
+  info "Using native stow"
+  run_stow() { stow "$@"; }
+elif command -v podman >/dev/null; then
+  info "stow not found; using Podman ($STOW_IMAGE)"
+  mounts=(-v "$TARGET_DIR:$TARGET_DIR")
+  case "$DOTFILES_DIR/" in
+    "$TARGET_DIR"/*) ;;
+    *) mounts+=(-v "$DOTFILES_DIR:$DOTFILES_DIR") ;;
+  esac
+  run_stow() {
+    # Rootless podman maps container root to the invoking user, so file ownership is preserved.
+    podman run --rm --security-opt label=disable "${mounts[@]}" -w "$DOTFILES_DIR" \
+      "$STOW_IMAGE" sh -c 'apk add --no-cache -q stow >/dev/null && exec stow "$@"' sh "$@"
+  }
+else
+  die "Neither 'stow' nor 'podman' is installed"
+fi
+
+# Back up anything in the way of a package file (unless it's already our symlink).
+backed_up=0
+for pkg in "${packages[@]}"; do
+  [[ -d "$DOTFILES_DIR/$pkg" ]] || die "Package '$pkg' not found in $DOTFILES_DIR"
+  while IFS= read -r -d '' src; do
+    rel="${src#"$DOTFILES_DIR/$pkg/"}"
+    dest="$TARGET_DIR/$rel"
+    [[ -e "$dest" || -L "$dest" ]] || continue
+    if [[ -L "$dest" && "$(realpath -- "$dest" 2>/dev/null)" == "$(realpath -- "$src")" ]]; then
+      continue
+    fi
+    mkdir -p -- "$BACKUP_DIR/$(dirname -- "$rel")"
+    mv -- "$dest" "$BACKUP_DIR/$rel"
+    info "Backed up ~/$rel"
+    backed_up=$((backed_up + 1))
+  done < <(find "$DOTFILES_DIR/$pkg" \( -type f -o -type l \) -print0)
+done
+(( backed_up )) && info "Backups saved to $BACKUP_DIR"
+
+run_stow -v --no-folding -d "$DOTFILES_DIR" -t "$TARGET_DIR" "${packages[@]}"
+info "Done"
