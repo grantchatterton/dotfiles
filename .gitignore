@@ -35,3 +35,140 @@ coverage/
 
 # Repo-level bin/ is not tracked (the per-package bin under bash/.local/bin is)
 /bin/
+
+# ---------------------------------------------------------------------------
+# Added insurance: never commit secrets, credentials, history, or caches.
+# (Stow packages mirror $HOME, so patterns are unanchored on purpose.)
+# ---------------------------------------------------------------------------
+
+# SSH / GPG / keys / certs
+.ssh/
+.gnupg/
+id_rsa*
+id_dsa*
+id_ecdsa*
+id_ed25519*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.gpg
+*.asc
+*.kdbx
+*.ovpn
+known_hosts*
+authorized_keys
+
+# Credentials / tokens / auth configs
+.netrc
+.npmrc
+.yarnrc
+.pypirc
+.git-credentials
+.pgpass
+.my.cnf
+.htpasswd
+.docker/config.json
+.kube/
+.aws/
+.azure/
+.config/gcloud/
+.config/gh/hosts.yml
+.config/hub
+.terraformrc
+*.tfvars
+*.tfstate*
+.vault-token
+credentials*
+secrets*
+*secret*
+*.token
+*_token
+token.json
+service-account*.json
+.claude/settings.local.json
+.claude.json
+.claude/.credentials.json
+
+# Shell / tool history and state
+.bash_history
+.zsh_history
+.zhistory
+.python_history
+.node_repl_history
+.psql_history
+.mysql_history
+.sqlite_history
+.lesshst
+.wget-hsts
+.viminfo
+.z
+.zcompdump*
+.local/share/
+.local/state/
+.cache/
+
+# Local overrides
+*.local
+.bashrc.local
+.gitconfig.local
+.extra
+
+# Editors / IDEs
+.vscode/
+*.code-workspace
+.history/
+*.swn
+.netrwhist
+Session.vim
+.micro/backups/
+.config/micro/backups/
+.config/micro/buffers/
+
+# OS junk
+._*
+.AppleDouble
+.Spotlight-V100
+.Trashes
+desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+.directory
+.Trash-*
+
+# Temp / archives / dumps
+*.tmp
+*.temp
+*.orig
+*.rej
+*.bak
+*.old
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+*.dump
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+core
+core.*
+
+# Language caches
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+target/
+.eslintcache
+.turbo/
+.next/
+.parcel-cache/
