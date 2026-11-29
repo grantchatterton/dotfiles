@@ -7,8 +7,6 @@ alias c='clear'
 # nav
 alias ..='cd ..'
 alias -- -='cd -'
-alias dotfiles='mkdir -p ~/dotfiles && cd ~/dotfiles'
-alias projects='mkdir -p ~/Projects && cd ~/Projects'
 
 # apt (Debian/Ubuntu)
 alias aptu='sudo apt update && sudo apt upgrade -y'
