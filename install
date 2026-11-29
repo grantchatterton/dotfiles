@@ -9,7 +9,7 @@ TARGET_DIR="$(cd -- "$HOME" && pwd -P)"
 BACKUP_DIR="$TARGET_DIR/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
 STOW_IMAGE="${STOW_IMAGE:-docker.io/library/alpine:latest}"
 
-packages=(bash bun git)
+packages=(bash bun git micro)
 
 info() { printf '===> %s\n' "$*"; }
 die() { printf '===> ERROR: %s\n' "$*" >&2; exit 1; }
