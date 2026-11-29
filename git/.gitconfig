@@ -4,9 +4,8 @@
 
 [init]
 	defaultBranch = main
-[credential "https://github.com"]
-	helper = 
-	helper = !/usr/bin/gh auth git-credential
-[credential "https://gist.github.com"]
-	helper = 
-	helper = !/usr/bin/gh auth git-credential
+
+# Machine-specific settings (credential helpers, signing keys, etc.).
+# Not tracked; missing file is silently ignored. Keep last so it overrides.
+[include]
+	path = ~/.gitconfig.local
