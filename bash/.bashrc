@@ -57,7 +57,48 @@ if [ -n "$force_color_prompt" ]; then
 fi
 
 if [ "$color_prompt" = yes ]; then
-    PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+    #PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+
+    COLOR_RESET='\[\033[00m\]'
+    COLOR_RED='\[\033[01;31m\]'
+    COLOR_GREEN='\[\033[01;32m\]'
+    COLOR_YELLOW='\[\033[01;33m\]'
+    COLOR_BLUE='\[\033[01;34m\]'
+    COLOR_CYAN='\[\033[1;36m\]'
+
+    PS1='${debian_chroot:+($debian_chroot)}' # Wrapped in single quotes to defer eval
+
+    # Username
+    if [ "$EUID" -eq 0 ]; then
+      PS1+="${COLOR_RED}"
+    elif [ "$EUID" -eq 1000 ]; then
+      PS1+="${COLOR_GREEN}"
+    else
+      PS1+="${COLOR_YELLOW}"
+    fi
+
+    PS1+='\u '; PS1+="${COLOR_RESET}";
+
+    # Optional: show hostname if connected over SSH
+    if [ -n "${SSH_CONNECTION:-}" ]; then
+      PS1+='(\h) '
+    fi
+
+    PS1+='=> '
+
+    # Working directory
+    PS1+="${COLOR_CYAN}"; PS1+='\w';
+
+    # Shell
+    PS1+="${COLOR_RESET}"; PS1+='\$ ';
+
+    # ROOT ONLY: show commands as red
+    if [ "$EUID" -eq 0 ]; then
+      PS1+="${COLOR_RED}"
+    fi
+
+    unset COLOR_RESET COLOR_RED COLOR_GREEN COLOR_YELLOW COLOR_BLUE COLOR_CYAN
+    
 else
     PS1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
 fi
