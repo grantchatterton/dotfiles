@@ -114,6 +114,12 @@ if [ -f ~/.bash_aliases ]; then
   . ~/.bash_aliases
 fi
 
+# load custom ~/.bash_aliases.local (if it exists)
+if [ -f ~/.bash_aliases.local ]; then
+  # shellcheck disable=SC1090
+  . ~/.bash_aliases.local
+fi
+
 # enable programmable completion features (you don't need to enable
 # this, if it's already enabled in /etc/bash.bashrc and /etc/profile
 # sources /etc/bash.bashrc).
