@@ -63,12 +63,12 @@ __build_prompt() {
       user_color=$green
     fi
 
-    PS1="${deb_chroot}${user_color}\u${host}${reset} ${cyan}\w${reset}"
+    local exit_status_display=''
     if [ "$exit_code" -ne 0 ]; then
-      PS1="$PS1 ${red}(${exit_code})${reset}"
+      exit_status_display=" ${red}[${exit_code}]${reset}"
     fi
 
-    PS1="$PS1 \\$ "
+    PS1="${deb_chroot}${user_color}\u${host}${reset} ${cyan}\w${reset}${exit_status_display} \\$ "
   else
     PS1="${deb_chroot}\u${host} \w \\$ "
   fi
