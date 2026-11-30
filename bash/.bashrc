@@ -6,8 +6,8 @@
 
 # If not running interactively, don't do anything
 case $- in
-  *i*) ;;
-    *) return;;
+*i*) ;;
+*) return ;;
 esac
 
 # don't put duplicate lines or lines starting with space in the history.
@@ -31,57 +31,57 @@ shopt -s checkwinsize
 
 # make less more friendly for non-text input files, see lesspipe(1)
 #[ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
-
+# set variable identifying the chroot you work in (used in the prompt below)
 if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
   debian_chroot=$(cat /etc/debian_chroot)
 fi
 
-__prompt_color=0
-if command -v tput >/dev/null && tput setaf 1 >&/dev/null; then
-  __prompt_color=1
+# set a fancy prompt (non-color, unless we know we "want" color)
+case "$TERM" in
+xterm-color | *-256color) color_prompt=yes ;;
+esac
+
+# uncomment for a colored prompt, if the terminal has the capability; turned
+# off by default to not distract the user: the focus in a terminal window
+# should be on the output of commands, not on the prompt
+#force_color_prompt=yes
+
+if [ -n "$force_color_prompt" ]; then
+  if [ -x /usr/bin/tput ] && tput setaf 1 >&/dev/null; then
+    # We have color support; assume it's compliant with Ecma-48
+    # (ISO/IEC-6429). (Lack of such support is extremely rare, and such
+    # a case would tend to support setf rather than setaf.)
+    color_prompt=yes
+  else
+    color_prompt=
+  fi
 fi
 
-__build_prompt() {
-  local exit_code=$?
-  local deb_chroot="${debian_chroot:+($debian_chroot)}"
-  local host=''
-  if [ -n "${SSH_CONNECTION:-}" ] || [ "$EUID" -eq 0 ]; then
-    host='@\h'
+host_display=''
+if [ -n "${SSH_CONNECTION:-}" ]; then
+  host_display='@\h'
+fi
+
+if [ "$color_prompt" = yes ]; then
+  user_color='\[\033[1;33m\]' # yellow
+  if [ "$EUID" -eq 0 ]; then
+    user_color='\[\033[1;31m\]' # red
+  elif [ "$USER" = grant ]; then
+    user_color='\[\033[1;32m\]' # green
   fi
+  
+  PS1="${debian_chroot:+($debian_chroot)}${user_color}\u${host_display}\[\033[00m\] \[\033[01;36m\]\w\[\033[00m\] \\$ "
+else
+  PS1="${debian_chroot:+($debian_chroot)}\u${host_display} \w \\$ "
+fi
+unset color_prompt force_color_prompt host_display user_color
 
-  if [ "$__prompt_color" -eq 1 ]; then
-    local reset='\[\e[0m\]'
-    local red='\[\e[1;31m\]'
-    local green='\[\e[1;32m\]'
-    local yellow='\[\e[1;33m\]'
-    local cyan='\[\e[1;36m\]'
-
-    local user_color=$yellow
-    if [ "$EUID" -eq 0 ]; then
-      user_color=$red
-    elif [ "$USER" = grant ]; then
-      user_color=$green
-    fi
-
-    local exit_status_display=''
-    if [ "$exit_code" -ne 0 ]; then
-      exit_status_display=" ${red}[${exit_code}]${reset}"
-    fi
-
-    PS1="${deb_chroot}${user_color}\u${host}${reset} ${cyan}\w${reset}${exit_status_display} \\$ "
-  else
-    PS1="${deb_chroot}\u${host} \w \\$ "
-  fi
-
-  case "$TERM" in
-    xterm*|rxvt*) PS1="\[\e]0;${deb_chroot}\u@\h: \w\a\]$PS1" ;;
-  esac
-}
-
-# Keep whatever PROMPT_COMMAND already had
-case ";${PROMPT_COMMAND:-};" in
-  *";__build_prompt;"*) ;;
-  *) PROMPT_COMMAND="__build_prompt${PROMPT_COMMAND:+;$PROMPT_COMMAND}" ;;
+# If this is an xterm set the title to user@host:dir
+case "$TERM" in
+xterm* | rxvt*)
+  PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
+  ;;
+*) ;;
 esac
 
 # enable color support of ls and also add handy aliases
@@ -131,8 +131,8 @@ export GPG_TTY
 
 # nvm
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"                   # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion" # This loads nvm bash_completion
 
 # bun
 export BUN_INSTALL="$HOME/.bun"
