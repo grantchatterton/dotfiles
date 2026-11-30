@@ -148,6 +148,9 @@ if ! shopt -oq posix; then
   fi
 fi
 
+# gpg
+export GPG_TTY=$(tty)
+
 # nvm
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
