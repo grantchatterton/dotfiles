@@ -35,9 +35,3 @@ alias chmdo='chmod'
 mkcd() {
   mkdir -p -- "$1" && cd -- "$1" || return 1
 }
-
-# load custom ~/.bash_aliases.local (if it exists)
-if [ -f ~/.bash_aliases.local ]; then
-  # shellcheck disable=SC1090
-  . ~/.bash_aliases.local
-fi
