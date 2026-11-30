@@ -7,7 +7,7 @@ set -euo pipefail
 DOTFILES_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 TARGET_DIR="$(cd -- "$HOME" && pwd -P)"
 BACKUP_DIR="$TARGET_DIR/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
-STOW_IMAGE="${STOW_IMAGE:-docker.io/library/alpine:latest}"
+STOW_IMAGE="${STOW_IMAGE:-docker.io/library/alpine:3.22}"
 
 packages=(bash bun git micro)
 
