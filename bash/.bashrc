@@ -81,10 +81,9 @@ if [ "$color_prompt" = yes ]; then
   if [ -n "${SSH_CONNECTION:-}" ] || [ "$EUID" -eq 0 ]; then
     PS1+='@\h'
   fi
-  PS1+="${COLOR_RESET} "
 
   # Working directory, then $ (or # for root)
-  PS1+="${COLOR_CYAN}"'\w'"${COLOR_RESET}"' \$ '
+  PS1+=" ${COLOR_CYAN}"'\w'"${COLOR_RESET}"' \$ '
 
   # ROOT ONLY: show typed commands in red, reset before command output
   if [ "$EUID" -eq 0 ]; then
