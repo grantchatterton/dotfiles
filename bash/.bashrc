@@ -65,7 +65,8 @@ if [ "$color_prompt" = yes ]; then
   COLOR_YELLOW='\[\033[01;33m\]'
   COLOR_CYAN='\[\033[01;36m\]'
 
-  PS1='${debian_chroot:+($debian_chroot)}' # Wrapped in single quotes to defer eval
+  # Reset first so color left over from root's red input (e.g. empty line, no PS0) doesn't leak
+  PS1="${COLOR_RESET}"'${debian_chroot:+($debian_chroot)}' # chroot part single-quoted to defer eval
 
   # User color: red for root, green for the main user, yellow for anyone else
   if [ "$EUID" -eq 0 ]; then
