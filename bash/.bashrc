@@ -60,39 +60,29 @@ fi
 
 if [ "$color_prompt" = yes ]; then
   COLOR_RESET='\[\033[00m\]'
-  COLOR_RED='\[\033[01;31m\]'
   COLOR_GREEN='\[\033[01;32m\]'
   COLOR_YELLOW='\[\033[01;33m\]'
   COLOR_CYAN='\[\033[01;36m\]'
 
-  # Reset first so color left over from root's red input (e.g. empty line, no PS0) doesn't leak
-  PS1="${COLOR_RESET}"'${debian_chroot:+($debian_chroot)}' # chroot part single-quoted to defer eval
+  PS1='${debian_chroot:+($debian_chroot)}' # chroot part single-quoted to defer eval
 
-  # User color: red for root, green for the main user, yellow for anyone else
-  if [ "$EUID" -eq 0 ]; then
-    PS1+="${COLOR_RED}"
-  elif [ "$EUID" -eq 1000 ]; then
+  # User color: green for the main user, yellow for anyone else
+  if [ "$EUID" -eq 1000 ]; then
     PS1+="${COLOR_GREEN}"
   else
     PS1+="${COLOR_YELLOW}"
   fi
 
-  # user, plus @host when over SSH or root
+  # user, plus @host when over SSH
   PS1+='\u'
-  if [ -n "${SSH_CONNECTION:-}" ] || [ "$EUID" -eq 0 ]; then
+  if [ -n "${SSH_CONNECTION:-}" ]; then
     PS1+='@\h'
   fi
 
   # Working directory, then $ (or # for root)
-  PS1+="${COLOR_RESET} ${COLOR_CYAN}"'\w'"${COLOR_RESET}"' \$ '
+  PS1+="${COLOR_RESET}"' '"${COLOR_CYAN}"'\w'"${COLOR_RESET}"' \$ '
 
-  # ROOT ONLY: show typed commands in red, reset before command output
-  if [ "$EUID" -eq 0 ]; then
-    PS1+="${COLOR_RED}"
-    PS0='\e[0m'
-  fi
-
-  unset COLOR_RESET COLOR_RED COLOR_GREEN COLOR_YELLOW COLOR_CYAN
+  unset COLOR_RESET COLOR_GREEN COLOR_YELLOW COLOR_CYAN
 else
   PS1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
 fi
@@ -149,7 +139,8 @@ if ! shopt -oq posix; then
 fi
 
 # gpg
-export GPG_TTY=$(tty)
+GPG_TTY=$(tty)
+export GPG_TTY
 
 # nvm
 export NVM_DIR="$HOME/.nvm"
