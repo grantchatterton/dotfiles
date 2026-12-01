@@ -135,17 +135,6 @@ fi
 GPG_TTY=$(tty)
 export GPG_TTY
 
-# nvm
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"                   # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion" # This loads nvm bash_completion
-
-# bun
-export BUN_INSTALL="$HOME/.bun"
-if [ -d "$BUN_INSTALL/bin" ]; then
-  export PATH="$BUN_INSTALL/bin:$PATH"
-fi
-
 # load custom ~/.bashrc.local (if it exists) for machine/user specific stuff
 if [ -f ~/.bashrc.local ]; then
   . ~/.bashrc.local
