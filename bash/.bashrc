@@ -58,7 +58,7 @@ if [ -n "$force_color_prompt" ]; then
 fi
 
 host_display=''
-if [ -n "${SSH_CONNECTION:-}" ]; then
+if [ -n "${SSH_CONNECTION:-}" ] || [ "$EUID" -eq 0 ]; then
   host_display='@\h'
 fi
 
