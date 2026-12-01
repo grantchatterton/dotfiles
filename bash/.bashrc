@@ -66,7 +66,7 @@ if [ "$color_prompt" = yes ]; then
   user_color='\[\033[1;33m\]' # yellow
   if [ "$EUID" -eq 0 ]; then
     user_color='\[\033[1;31m\]' # red
-  elif [ "$USER" = grant ]; then
+  elif [ "${USER:-$(id -un)}" = grant ]; then
     user_color='\[\033[1;32m\]' # green
   fi
   
