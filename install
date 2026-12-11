@@ -4,6 +4,11 @@ set -euo pipefail
 DOTFILES_DIR=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
 BACKUP_DIR="$HOME/.dotfiles-backup-$(date +%s)"
 
+if ! command -v stow >/dev/null; then
+  echo "ERROR: stow not found!" >&2
+  exit 1
+fi
+
 packages=(bash bun git micro)
 for pkg in "${packages[@]}"; do
   pkg_dir="$DOTFILES_DIR/$pkg"
