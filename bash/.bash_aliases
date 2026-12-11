@@ -3,11 +3,14 @@
 # Shell / Config ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 alias src='source ~/.bashrc'
 alias c='clear'
-alias al='a ~/.bash_aliases.local'
+alias alsl='als --local'
 alias chmdo='chmod' # typo fix
 
-a() {
-  local f=${1:-~/.bash_aliases}
+als() {
+  local f="$HOME/.bash_aliases"
+  if [[ ${1:-} == "--local" ]]; then
+    f="$HOME/.bash_aliases.local"
+  fi
 
   if command -v micro >/dev/null; then
     micro "$f"
