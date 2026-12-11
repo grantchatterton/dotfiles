@@ -1,5 +1,5 @@
-# ~/.bash_profile: executed by bash(1) for login shells.
-# bash reads this instead of ~/.profile when it exists.
+# ~/.profile: executed by bash(1) for login shells.
+# bash reads ~/.bash_profile first if it exists, and only falls back to this file.
 # see /usr/share/doc/bash/examples/startup-files for examples.
 # the files are located in the bash-doc package.
 
