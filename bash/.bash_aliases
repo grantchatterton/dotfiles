@@ -63,6 +63,7 @@ workspace() {
 
 # Files / Disk ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 alias ll='ls -la'
+alias llmb='ls -la --block-size=MB'
 alias bat='batcat'
 alias dfh='df -h'
 alias cpsa='cp --sparse=always'
