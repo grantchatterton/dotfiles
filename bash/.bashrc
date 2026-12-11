@@ -58,16 +58,17 @@ if [ -n "$force_color_prompt" ]; then
 fi
 
 host_display=''
-if [ -n "${SSH_CONNECTION:-}" ] || [ "$EUID" -eq 0 ]; then
+if [ -n "$SSH_CONNECTION" ] || [ -n "$container" ] || [ "$EUID" -eq 0 ]; then
   host_display='@\h'
 fi
 
 if [ "$color_prompt" = yes ]; then
-  user_color='\[\033[1;33m\]' # yellow
   if [ "$EUID" -eq 0 ]; then
     user_color='\[\033[1;31m\]' # red
   elif [ "${USER:-$(id -un)}" = grant ]; then
     user_color='\[\033[1;32m\]' # green
+  else
+    user_color='\[\033[1;33m\]' # yellow
   fi
   
   PS1="${debian_chroot:+($debian_chroot)}${user_color}\u${host_display}\[\033[00m\] \[\033[01;36m\]\w\[\033[00m\] \\$ "
