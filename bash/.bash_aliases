@@ -45,7 +45,7 @@ TABLE
 # Navigation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 alias ..='cd ..'
 alias -- -='cd -'
-alias projects='cd ~/Projects'
+alias projects='cd ~/projects'
 alias pro='projects'
 alias ws='workspace'
 
