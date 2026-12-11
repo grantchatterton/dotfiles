@@ -3,9 +3,21 @@
 # Shell / Config ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 alias src='source ~/.bashrc'
 alias c='clear'
-alias a='micro ~/.bash_aliases.local'
-alias av='shellcheck ~/.bash_aliases.local'
+alias al='a ~/.bash_aliases.local'
 alias chmdo='chmod' # typo fix
+
+a() {
+  local f=${1:-~/.bash_aliases}
+
+  if command -v micro >/dev/null; then
+    micro "$f"
+  elif command -v nano >/dev/null; then
+    nano "$f"
+  else
+    echo "ERROR: No editor found!" >&2
+    return 1
+  fi
+}
 
 # Print command-line editing keystrokes from How Linux Works (Table 2-2).
 shortcuts() {
