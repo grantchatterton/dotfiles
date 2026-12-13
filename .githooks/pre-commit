@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Run shellcheck and shfmt on staged shell files.
+set -euo pipefail
+
+for tool in shellcheck shfmt; do
+  if ! command -v "$tool" >/dev/null; then
+    echo "pre-commit: $tool not found, skipping shell checks" >&2
+    exit 0
+  fi
+done
+
+# A shell file starts with a shell shebang or a "# shellcheck shell=..." header.
+is_shell_file() {
+  head -n1 -- "$1" | grep -qE '^#!.*\b(ba)?sh\b|^# shellcheck shell='
+}
+
+files=()
+while IFS= read -r -d '' f; do
+  if [[ -f $f ]] && is_shell_file "$f"; then
+    files+=("$f")
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if [[ ${#files[@]} -eq 0 ]]; then
+  exit 0
+fi
+
+status=0
+
+for f in "${files[@]}"; do
+  # SC1091: sourced files (e.g. ~/.bashrc) aren't available to follow.
+  shellcheck --exclude=SC1091 -- "$f" || status=1
+done
+
+if ! shfmt -i 2 -d -- "${files[@]}"; then
+  echo "pre-commit: fix formatting with: shfmt -i 2 -w ${files[*]}" >&2
+  status=1
+fi
+
+exit $status

@@ -1,12 +1,13 @@
 # shellcheck shell=bash
 
-# Shell / Config ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-alias src='source ~/.bashrc'
+# Shell / Config ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 alias c='clear'
-alias alsl='als --local'
-alias chmdo='chmod' # typo fix
+alias src='source ~/.bashrc'
+alias als='edit_aliases'
+alias alsl='edit_aliases --local'
 
-als() {
+# Open ~/.bash_aliases (or ~/.bash_aliases.local with --local) in an editor.
+edit_aliases() {
   local f="$HOME/.bash_aliases"
   if [[ ${1:-} == "--local" ]]; then
     f="$HOME/.bash_aliases.local"
@@ -42,10 +43,9 @@ shortcuts() {
 TABLE
 }
 
-# Navigation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Navigation ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 alias ..='cd ..'
 alias -- -='cd -'
-alias projects='cd ~/projects'
 alias pro='projects'
 alias ws='workspace'
 
@@ -58,21 +58,27 @@ mkcd() {
   mkdir -p -- "$1" && cd -- "$1" || return
 }
 
-# Wipes ~/workspace, then cd's into it.
-workspace() {
-  mkdir -p ~/workspace && cd ~/workspace || return
-  find ~/workspace -mindepth 1 -delete
+# Create ~/projects if needed, then cd into it.
+projects() {
+  mkdir -p ~/projects && cd ~/projects || return
 }
 
-# Files / Disk ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-alias ll='ls -la'
-alias llmb='ls -la --block-size=MB'
+# Create ~/workspace if needed, then cd into it.
+workspace() {
+  mkdir -p ~/workspace && cd ~/workspace || return
+}
+
+# Files / Disk ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 alias bat='batcat'
-alias dfh='df -h'
+alias chmdo='chmod' # typo fix
 alias cpsa='cp --sparse=always'
 alias cpsn='cp --sparse=never'
+alias dfh='df -h'
 alias fa='fallocate'
+alias ll='ls -la'
+alias llmb='ls -la --block-size=MB'
 
+# Create a file of <COUNT> MB of zeros.
 zeros() {
   if (($# != 2)); then
     echo "Usage: zeros <FILENAME> <COUNT>" >&2
@@ -82,25 +88,25 @@ zeros() {
   dd if=/dev/zero of="$1" bs=1M count="$2"
 }
 
-# Search ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# Search ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 alias f='find'
 alias g='grep'
 
-# Git ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-alias gs='git status'
-alias gd='git diff'
+# Git ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 alias ga='git add'
 alias gaa='git add --all'
 alias gcm='git commit -m'
+alias gd='git diff'
 alias gf='git fetch'
 alias gpl='git pull'
-alias gps='git push origin main'
+alias gps='git push'
+alias gs='git status'
 
-# Packages (apt: Debian/Ubuntu) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-alias aptu='sudo apt update && sudo apt upgrade -y'
+# Packages (apt: Debian/Ubuntu) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 alias apti='sudo apt install'
+alias aptu='sudo apt update && sudo apt upgrade -y'
 
-# QEMU Images ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# QEMU Images ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 alias qico='qemu-img convert'
 alias qicr='qemu-img create'
 alias qii='qemu-img info'

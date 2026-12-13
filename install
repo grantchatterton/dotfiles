@@ -30,4 +30,6 @@ for pkg in "${packages[@]}"; do
   fi
 done
 
+git -C "$DOTFILES_DIR" config core.hooksPath .githooks
+
 exec stow -v --no-folding -d "$DOTFILES_DIR" -t "$HOME" "${packages[@]}"
