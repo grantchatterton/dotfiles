@@ -70,7 +70,7 @@ if [ "$color_prompt" = yes ]; then
   else
     user_color='\[\033[1;33m\]' # yellow
   fi
-  
+
   PS1="${debian_chroot:+($debian_chroot)}${user_color}\u${host_display}\[\033[00m\] \[\033[01;36m\]\w\[\033[00m\] \\$ "
 else
   PS1="${debian_chroot:+($debian_chroot)}\u${host_display} \w \\$ "
@@ -115,9 +115,7 @@ if [ -f ~/.bash_aliases ]; then
   . ~/.bash_aliases
 fi
 
-# load custom ~/.bash_aliases.local (if it exists)
 if [ -f ~/.bash_aliases.local ]; then
-  # shellcheck disable=SC1090
   . ~/.bash_aliases.local
 fi
 
@@ -136,7 +134,6 @@ fi
 GPG_TTY=$(tty)
 export GPG_TTY
 
-# load custom ~/.bashrc.local (if it exists) for machine/user specific stuff
 if [ -f ~/.bashrc.local ]; then
   . ~/.bashrc.local
 fi
