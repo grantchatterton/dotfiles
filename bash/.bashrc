@@ -57,9 +57,10 @@ if [ -n "$force_color_prompt" ]; then
   fi
 fi
 
-host_display=''
 if [ -n "$SSH_CONNECTION" ] || [ -n "$container" ] || [ "$EUID" -eq 0 ]; then
   host_display='@\h'
+else
+  host_display=''
 fi
 
 if [ "$color_prompt" = yes ]; then
