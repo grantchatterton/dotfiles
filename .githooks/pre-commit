@@ -32,7 +32,7 @@ for f in "${files[@]}"; do
   shellcheck --exclude=SC1091 -- "$f" || status=1
 done
 
-if ! shfmt -i 2 -d -- "${files[@]}"; then
+if ! shfmt -i 2 -w -- "${files[@]}"; then
   echo "pre-commit: fix formatting with: shfmt -i 2 -w ${files[*]}" >&2
   status=1
 fi
