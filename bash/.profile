@@ -1,3 +1,5 @@
+# shellcheck shell=bash disable=SC1091
+
 # ~/.profile: executed by bash(1) for login shells.
 # bash reads ~/.bash_profile first if it exists, and only falls back to this file.
 # see /usr/share/doc/bash/examples/startup-files for examples.
@@ -15,6 +17,11 @@ fi
 # set PATH so it includes user's private bin if it exists
 if [ -d "$HOME/.local/bin" ]; then
   PATH="$HOME/.local/bin:$PATH"
+fi
+
+# include local profile if it exists
+if [ -f "$HOME/.profile.local" ]; then
+  . "$HOME/.profile.local"
 fi
 
 # include .bashrc if it exists
