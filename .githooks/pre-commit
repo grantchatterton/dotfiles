@@ -8,22 +8,18 @@ for cmd in shellcheck shfmt; do
   fi
 done
 
+files=()
 while IFS= read -r -d '' f; do
-  if ! abs_file=$(realpath -e -q -- "$f"); then
-    continue
-  fi
-
-  if ! grep -qE \
+  if [[ -f $f ]] && grep -qE \
     -e '^#!(/usr/bin/env[[:space:]]+|/bin/)bash([[:space:]].*)?$' \
-    -e '^#[[:space:]]*shellcheck[[:space:]]+(.*[[:space:]])?shell=bash([[:space:]]|$)' <<<"$(head -n 1 -- "$abs_file")"; then
-    continue
-  fi
-
-  if ! shellcheck -- "$abs_file"; then
-    exit 1
-  fi
-
-  if ! shfmt -i 2 -w -- "$abs_file"; then
-    exit 1
+    -e '^#[[:space:]]*shellcheck([[:space:]].*)?shell=bash([[:space:]]|$)' <<<"$(head -n 1 -- "$f")"; then
+    files+=("$f")
   fi
 done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if ((${#files[@]} == 0)); then
+  exit 0
+fi
+
+shellcheck -- "${files[@]}"
+shfmt -d -i 2 -- "${files[@]}"
