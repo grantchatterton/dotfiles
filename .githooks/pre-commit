@@ -21,5 +21,11 @@ if ((${#files[@]} == 0)); then
   exit 0
 fi
 
-shellcheck -- "${files[@]}"
-shfmt -d -i 2 -- "${files[@]}"
+if ! shellcheck -- "${files[@]}"; then
+  exit 1
+fi
+
+if ! shfmt -d -i 2 -- "${files[@]}"; then
+  echo "pre-commit: fix format issues with shfmt -i 2 -w ${files[*]}" >&2
+  exit 1
+fi
