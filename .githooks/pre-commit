@@ -1,40 +1,29 @@
 #!/usr/bin/env bash
-# Run shellcheck and shfmt on staged shell files.
-set -euo pipefail
+set -eu
 
-for tool in shellcheck shfmt; do
-  if ! command -v "$tool" >/dev/null; then
-    echo "pre-commit: $tool not found, skipping shell checks" >&2
+for cmd in shellcheck shfmt; do
+  if ! command -v "$cmd" >/dev/null; then
+    echo "pre-commit: $cmd not found, skipping shell checks" >&2
     exit 0
   fi
 done
 
-# A shell file starts with a shell shebang or a "# shellcheck shell=..." header.
-is_shell_file() {
-  head -n1 -- "$1" | grep -qE '^#!.*\b(ba)?sh\b|^# shellcheck shell='
-}
-
-files=()
 while IFS= read -r -d '' f; do
-  if [[ -f $f ]] && is_shell_file "$f"; then
-    files+=("$f")
+  if ! abs_file=$(realpath -e -q -- "$f"); then
+    continue
+  fi
+
+  if ! grep -qE \
+    -e '^#!(/usr/bin/env[[:space:]]+|/bin/)bash([[:space:]].*)?$' \
+    -e '^#[[:space:]]*shellcheck[[:space:]]+(.*[[:space:]])?shell=bash([[:space:]]|$)' <<<"$(head -n 1 -- "$abs_file")"; then
+    continue
+  fi
+
+  if ! shellcheck -- "$abs_file"; then
+    exit 1
+  fi
+
+  if ! shfmt -i 2 -w -- "$abs_file"; then
+    exit 1
   fi
 done < <(git diff --cached --name-only --diff-filter=ACMR -z)
-
-if [[ ${#files[@]} -eq 0 ]]; then
-  exit 0
-fi
-
-status=0
-
-for f in "${files[@]}"; do
-  # SC1091: sourced files (e.g. ~/.bashrc) aren't available to follow.
-  shellcheck --exclude=SC1091 -- "$f" || status=1
-done
-
-if ! shfmt -i 2 -w -- "${files[@]}"; then
-  echo "pre-commit: fix formatting with: shfmt -i 2 -w ${files[*]}" >&2
-  status=1
-fi
-
-exit $status
