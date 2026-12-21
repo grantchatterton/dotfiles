@@ -77,6 +77,8 @@ alias dfh='df -h'
 alias fa='fallocate'
 alias ll='ls -la'
 alias llmb='ls -la --block-size=MB'
+alias sc='shellcheck'
+alias sf='shfmt'
 
 # Create a file of <COUNT> MB of zeros.
 zeros() {
