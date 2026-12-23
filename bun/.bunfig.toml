@@ -1,4 +1,6 @@
 [install]
-minimumReleaseAge = 259200
-# These packages will bypass the 3-day minimum age requirement
+minimumReleaseAge = 259200   # 3 days
 minimumReleaseAgeExcludes = ["@types/bun", "typescript", "bun-types"]
+
+[lint.rules]
+sort-imports = "error"
