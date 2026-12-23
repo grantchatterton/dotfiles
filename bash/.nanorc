@@ -1,3 +1,6 @@
 set tabsize 2
 set tabstospaces
 set linenumbers
+
+extendsyntax sh linter shellcheck -f gcc
+bind M-B linter main
