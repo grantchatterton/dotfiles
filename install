@@ -9,27 +9,42 @@ if ! command -v stow >/dev/null; then
   exit 1
 fi
 
-packages=(bash bun git micro)
+default_packages=(bash bun git micro nano)
+if (($# > 0)); then
+  packages=("$@")
+else
+  packages=("${default_packages[@]}")
+fi
+
+backed_up=0
 for pkg in "${packages[@]}"; do
   pkg_dir="$DOTFILES_DIR/$pkg"
-  if [[ -d $pkg_dir ]]; then
-    while IFS= read -r -d '' f; do
-      pkg_rel_file=${f#"$pkg_dir/"}
-      home_file="$HOME/$pkg_rel_file"
-      if ! [[ -e $home_file || -L $home_file ]]; then
-        continue
-      fi
-
-      if [[ $(readlink -f -- "$home_file") == "$(readlink -f -- "$pkg_dir/$pkg_rel_file")" ]]; then
-        continue
-      fi
-
-      install -D -- "$home_file" "$BACKUP_DIR/$pkg_rel_file"
-      rm -- "$home_file"
-    done < <(find "$pkg_dir" -type f -print0)
+  if [[ ! -d $pkg_dir ]]; then
+    echo "ERROR: package not found: $pkg" >&2
+    exit 1
   fi
+
+  while IFS= read -r -d '' f; do
+    pkg_rel_file=${f#"$pkg_dir/"}
+    home_file="$HOME/$pkg_rel_file"
+    if ! [[ -e $home_file || -L $home_file ]]; then
+      continue
+    fi
+
+    if [[ -e $home_file ]] && [[ $(readlink -f -- "$home_file") == "$(readlink -f -- "$pkg_dir/$pkg_rel_file")" ]]; then
+      continue
+    fi
+
+    mkdir -p -- "$(dirname -- "$BACKUP_DIR/$pkg_rel_file")"
+    mv -- "$home_file" "$BACKUP_DIR/$pkg_rel_file"
+    backed_up=1
+  done < <(find "$pkg_dir" -type f -print0)
 done
+
+if ((backed_up)); then
+  echo "Backed up conflicting files to $BACKUP_DIR"
+fi
 
 git -C "$DOTFILES_DIR" config core.hooksPath .githooks
 
-exec stow -v --no-folding -d "$DOTFILES_DIR" -t "$HOME" "${packages[@]}"
+exec stow -v -R --no-folding -d "$DOTFILES_DIR" -t "$HOME" "${packages[@]}"
