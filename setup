@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+NVM_VERSION="v0.42.0"
+
+packages=(
+  bat
+  crun
+  curl
+  git
+  micro
+  podman
+  ripgrep
+  shellcheck
+  shfmt
+  stow
+  ufw
+  unzip
+)
+
+sudo apt-get update
+sudo apt-get upgrade -y
+sudo apt-get install -y "${packages[@]}"
+
+curl -fsSL https://bun.sh/install | SHELL=none bash
+curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_VERSION}/install.sh" | PROFILE=/dev/null bash
