@@ -2,7 +2,6 @@
 set -euo pipefail
 
 NVM_VERSION="v0.42.0"
-PROFILE_LOCAL="$HOME/.profile.local"
 
 packages=(
   bat
@@ -23,29 +22,5 @@ sudo apt-get update
 sudo apt-get upgrade -y
 sudo apt-get install -y "${packages[@]}"
 
-if [[ ! -s $PROFILE_LOCAL ]]; then
-  printf '%s\n' '# shellcheck shell=bash' >"$PROFILE_LOCAL"
-fi
-
 curl -fsSL https://bun.sh/install | SHELL=none bash
-if ! grep -q 'BUN_INSTALL' "$PROFILE_LOCAL"; then
-  cat <<'EOF' >>"$PROFILE_LOCAL"
-
-# bun
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
-EOF
-fi
-
 curl -fsSL "https://raw.githubusercontent.com/nvm-sh/nvm/${NVM_VERSION}/install.sh" | PROFILE=/dev/null bash
-if ! grep -q 'NVM_DIR' "$PROFILE_LOCAL"; then
-  cat <<'EOF' >>"$PROFILE_LOCAL"
-
-# nvm
-export NVM_DIR="$HOME/.nvm"
-# shellcheck source=/dev/null
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-# shellcheck source=/dev/null
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
-EOF
-fi
