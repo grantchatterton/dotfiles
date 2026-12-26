@@ -105,7 +105,7 @@ alias gps='git push'
 alias gs='git status'
 
 # Packages (apt: Debian/Ubuntu) ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-alias apti='sudo apt install'
+alias apti='sudo apt install -y'
 alias aptu='sudo apt update && sudo apt upgrade -y'
 
 # QEMU Images ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
