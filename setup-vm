@@ -124,3 +124,9 @@ fi
 
 # Global bun packages are linked here; .profile adds it to PATH when ~/.bun exists
 sudo -u devuser mkdir -p /home/devuser/.bun/bin
+
+# Use a login shell so these run from devuser's home; the caller's cwd may not be readable by devuser
+if ! sudo test -e /home/devuser/dotfiles; then
+  sudo -iu devuser git clone https://github.com/grantchatterton/dotfiles.git /home/devuser/dotfiles
+fi
+sudo -iu devuser /home/devuser/dotfiles/install
