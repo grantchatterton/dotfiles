@@ -6,8 +6,25 @@ if ! sudo -v &>/dev/null; then
   exit 1
 fi
 
+# To upgrade, bump the version and copy the new hashes from:
+#   https://github.com/oven-sh/bun/releases/download/bun-v<version>/SHASUMS256.txt
+#   https://nodejs.org/dist/v<version>/SHASUMS256.txt
+BUN_VERSION=1.5.0
+declare -A BUN_SHA256=(
+  ["x64"]=a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e
+  ["x64-baseline"]=95e57eecbe15d4570b0353bad0e9eee33656c8a4e533aee867781adbe2da701d
+  ["aarch64"]=24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159
+)
+
+NODE_VERSION=26.15.1
+declare -A NODE_SHA256=(
+  ["x64"]=1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd
+  ["arm64"]=445cbe20f8dd106dabd470c81bcb0f7758684dac81dc2b68dffcb8af6de927b5
+)
+
 PACKAGES=(
   bat
+  ca-certificates
   crun
   curl
   git
@@ -19,6 +36,66 @@ PACKAGES=(
   stow
   unzip
 )
+
+TMP_DIR=$(mktemp -d)
+trap 'rm -rf -- "$TMP_DIR"' EXIT
+
+# download_verified <url> <sha256> <dest>
+download_verified() {
+  curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 -o "$3" "$1"
+  if ! sha256sum --check --status <<<"$2  $3"; then
+    echo "ERROR: SHA-256 mismatch for $1" >&2
+    return 1
+  fi
+}
+
+install_bun() {
+  local arch target
+  arch=$(dpkg --print-architecture)
+  case $arch in
+  amd64)
+    # The default x64 build crashes on CPUs without AVX2
+    if grep -qw avx2 /proc/cpuinfo; then
+      target=x64
+    else
+      target=x64-baseline
+    fi
+    ;;
+  arm64) target=aarch64 ;;
+  *)
+    echo "ERROR: Unsupported architecture for bun: $arch" >&2
+    return 1
+    ;;
+  esac
+
+  download_verified \
+    "https://github.com/oven-sh/bun/releases/download/bun-v$BUN_VERSION/bun-linux-$target.zip" \
+    "${BUN_SHA256[$target]}" "$TMP_DIR/bun.zip"
+  unzip -q "$TMP_DIR/bun.zip" -d "$TMP_DIR"
+  sudo install -m 755 "$TMP_DIR/bun-linux-$target/bun" /usr/local/bin/bun
+  sudo ln -sf bun /usr/local/bin/bunx
+}
+
+install_node() {
+  local arch target
+  arch=$(dpkg --print-architecture)
+  case $arch in
+  amd64) target=x64 ;;
+  arm64) target=arm64 ;;
+  *)
+    echo "ERROR: Unsupported architecture for node: $arch" >&2
+    return 1
+    ;;
+  esac
+
+  local name="node-v$NODE_VERSION-linux-$target"
+  download_verified \
+    "https://nodejs.org/dist/v$NODE_VERSION/$name.tar.gz" \
+    "${NODE_SHA256[$target]}" "$TMP_DIR/node.tar.gz"
+  sudo tar -xzf "$TMP_DIR/node.tar.gz" -C /usr/local \
+    --strip-components=1 --no-same-owner --no-overwrite-dir \
+    --exclude="$name/"{CHANGELOG.md,LICENSE,README.md}
+}
 
 export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update && sudo apt-get install -y --no-install-recommends "${PACKAGES[@]}"
@@ -34,13 +111,22 @@ if ! [[ -f /swapfile ]]; then
 fi
 
 if ! command -v bun >/dev/null; then
-  :
+  install_bun
 fi
 
 if ! command -v node >/dev/null; then
-  :
+  install_node
 fi
 
 if ! id devuser &>/dev/null; then
   sudo useradd -ms /bin/bash devuser
 fi
+
+# Global bun packages are linked here; .profile adds it to PATH when ~/.bun exists
+sudo -u devuser mkdir -p /home/devuser/.bun/bin
+
+# Use a login shell so these run from devuser's home; the caller's cwd may not be readable by devuser
+if ! sudo test -e /home/devuser/dotfiles; then
+  sudo -iu devuser git clone https://github.com/grantchatterton/dotfiles.git /home/devuser/dotfiles
+fi
+sudo -iu devuser /home/devuser/dotfiles/install
