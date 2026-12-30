@@ -15,7 +15,6 @@ PACKAGES=(
   shellcheck
   shfmt
   stow
-  ufw
   unzip
 )
 
@@ -38,11 +37,6 @@ if ! [[ -f /swapfile ]]; then
   echo "/swapfile       none    swap    sw      0       0" | sudo tee -a /etc/fstab
   sudo systemctl daemon-reload
 fi
-
-sudo ufw default deny incoming &&
-  sudo ufw default allow outgoing &&
-  sudo ufw allow ssh &&
-  sudo ufw --force enable
 
 if ! command -v nvm >/dev/null; then
   export NVM_DIR="$HOME/.nvm"
