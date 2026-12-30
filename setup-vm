@@ -121,3 +121,6 @@ fi
 if ! id devuser &>/dev/null; then
   sudo useradd -ms /bin/bash devuser
 fi
+
+# Global bun packages are linked here; .profile adds it to PATH when ~/.bun exists
+sudo -u devuser mkdir -p /home/devuser/.bun/bin
