@@ -27,13 +27,16 @@ PACKAGES=(
   ca-certificates
   crun
   curl
+  fd-find
   git
+  jq
   micro
   podman
   ripgrep
   shellcheck
   shfmt
   stow
+  tree
   unzip
 )
 
@@ -99,6 +102,8 @@ install_node() {
 
 export DEBIAN_FRONTEND=noninteractive
 sudo apt-get update && sudo apt-get install -y --no-install-recommends "${PACKAGES[@]}"
+
+sudo ln -sf "$(command -v fdfind)" /usr/local/bin/fd
 
 if ! [[ -f /swapfile ]]; then
   sudo dd if=/dev/zero of=/swapfile bs=1M count=4096
